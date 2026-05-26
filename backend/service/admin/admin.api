@@ -1,0 +1,872 @@
+syntax = "v1"
+
+info (
+	title:   "Admin Service"
+	desc:    "后台管理系统 — 认证、RBAC、坐席管理、系统配置、公告、标签、快捷回复、工单"
+	author:  "kefu"
+	version: "v1.0"
+)
+
+// ============================================================
+// 通用类型
+// ============================================================
+type IdRequest {
+	Id int64 `json:"id,optional" path:"id"`
+}
+
+type IdsRequest {
+	Ids []int64 `json:"ids"`
+}
+
+type PageRequest {
+	Page     int    `json:"page,default=1"`
+	PageSize int    `json:"page_size,default=20"`
+	Keyword  string `json:"keyword,optional"`
+}
+
+// ============================================================
+// 认证 — 登录 / 登出 / 修改密码
+// ============================================================
+type LoginRequest {
+	Account  string `json:"account"`
+	Password string `json:"password"`
+}
+
+type LoginData {
+	Token       string   `json:"token"`
+	AdminId     int64    `json:"admin_id"`
+	Account     string   `json:"account"`
+	Name        string   `json:"name"`
+	Avatar      string   `json:"avatar"`
+	Permissions []string `json:"permissions"`
+}
+
+type LoginResponse {
+	Code int       `json:"code"`
+	Msg  string    `json:"msg"`
+	Data LoginData `json:"data"`
+}
+
+type ChangePasswordRequest {
+	OldPassword string `json:"old_password"`
+	NewPassword string `json:"new_password"`
+}
+
+// ============================================================
+// 权限（菜单）管理
+// ============================================================
+type PermissionInfo {
+	Id        int64            `json:"id"`
+	Name      string           `json:"name"`
+	Code      string           `json:"code"`
+	ParentId  int64            `json:"parent_id"`
+	Sort      int              `json:"sort"`
+	Type      int              `json:"type"`
+	Path      string           `json:"path"`
+	Component string           `json:"component"`
+	Icon      string           `json:"icon"`
+	Hidden    int              `json:"hidden"`
+	Status    int              `json:"status"`
+	Children  []PermissionInfo `json:"children,optional"`
+}
+
+type PermissionTreeResponse {
+	Code int              `json:"code"`
+	Msg  string           `json:"msg"`
+	Data []PermissionInfo `json:"data"`
+}
+
+type PermissionCreateRequest {
+	Name      string `json:"name"`
+	Code      string `json:"code"`
+	ParentId  int64  `json:"parent_id,default=0"`
+	Sort      int    `json:"sort,default=0"`
+	Type      int    `json:"type,default=2"`
+	Path      string `json:"path,optional"`
+	Component string `json:"component,optional"`
+	Icon      string `json:"icon,optional"`
+	Hidden    int    `json:"hidden,default=0"`
+}
+
+type PermissionUpdateRequest {
+	Id        int64  `json:"id"`
+	Name      string `json:"name"`
+	Code      string `json:"code"`
+	ParentId  int64  `json:"parent_id,default=0"`
+	Sort      int    `json:"sort,default=0"`
+	Type      int    `json:"type,default=2"`
+	Path      string `json:"path,optional"`
+	Component string `json:"component,optional"`
+	Icon      string `json:"icon,optional"`
+	Hidden    int    `json:"hidden,default=0"`
+	Status    int    `json:"status,default=1"`
+}
+
+// ============================================================
+// 角色管理
+// ============================================================
+type RoleInfo {
+	Id            int64   `json:"id"`
+	Name          string  `json:"name"`
+	Code          string  `json:"code"`
+	Description   string  `json:"description"`
+	Status        int     `json:"status"`
+	CreatedAt     int64   `json:"created_at"`
+	PermissionIds []int64 `json:"permission_ids,optional"`
+}
+
+type RoleListRequest {
+	Page     int    `json:"page,default=1" form:"page,default=1"`
+	PageSize int    `json:"page_size,default=20" form:"page_size,default=20"`
+	Keyword  string `json:"keyword,optional" form:"keyword,optional"`
+	Status   int    `json:"status,default=-1" form:"status,default=-1"`
+}
+
+type RoleListData {
+	List     []RoleInfo `json:"list"`
+	Total    int64      `json:"total"`
+	Page     int        `json:"page"`
+	PageSize int        `json:"page_size"`
+}
+
+type RoleListResponse {
+	Code int          `json:"code"`
+	Msg  string       `json:"msg"`
+	Data RoleListData `json:"data"`
+}
+
+type RoleDetailResponse {
+	Code int      `json:"code"`
+	Msg  string   `json:"msg"`
+	Data RoleInfo `json:"data"`
+}
+
+type RoleCreateRequest {
+	Name        string `json:"name"`
+	Code        string `json:"code"`
+	Description string `json:"description,optional"`
+	Status      int    `json:"status,default=1"`
+}
+
+type RoleUpdateRequest {
+	Id          int64  `json:"id"`
+	Name        string `json:"name"`
+	Code        string `json:"code"`
+	Description string `json:"description,optional"`
+	Status      int    `json:"status,default=1"`
+}
+
+type RoleAssignPermissionRequest {
+	RoleId        int64   `json:"role_id"`
+	PermissionIds []int64 `json:"permission_ids"`
+}
+
+// ============================================================
+// 管理员管理
+// ============================================================
+type AdminInfo {
+	Id           int64      `json:"id"`
+	Account      string     `json:"account"`
+	Name         string     `json:"name"`
+	Avatar       string     `json:"avatar"`
+	Phone        string     `json:"phone"`
+	Email        string     `json:"email"`
+	StaffId      int64      `json:"staff_id"`
+	Status       int        `json:"status"`
+	TokenVersion int        `json:"token_version"`
+	CreatedAt    int64      `json:"created_at"`
+	UpdatedAt    int64      `json:"updated_at"`
+	Roles        []RoleInfo `json:"roles,optional"`
+}
+
+type AdminListRequest {
+	Page     int    `json:"page,default=1"`
+	PageSize int    `json:"page_size,default=20"`
+	Keyword  string `json:"keyword,optional"`
+	Status   int    `json:"status,default=-1"`
+	RoleId   int64  `json:"role_id,default=0"`
+}
+
+type AdminListData {
+	List     []AdminInfo `json:"list"`
+	Total    int64       `json:"total"`
+	Page     int         `json:"page"`
+	PageSize int         `json:"page_size"`
+}
+
+type AdminListResponse {
+	Code int           `json:"code"`
+	Msg  string        `json:"msg"`
+	Data AdminListData `json:"data"`
+}
+
+type AdminDetailResponse {
+	Code int       `json:"code"`
+	Msg  string    `json:"msg"`
+	Data AdminInfo `json:"data"`
+}
+
+type AdminCreateRequest {
+	Account  string  `json:"account"`
+	Password string  `json:"password"`
+	Name     string  `json:"name"`
+	Avatar   string  `json:"avatar,optional"`
+	Phone    string  `json:"phone,optional"`
+	Email    string  `json:"email,optional"`
+	RoleIds  []int64 `json:"role_ids,optional"`
+	Status   int     `json:"status,default=1"`
+}
+
+type AdminUpdateRequest {
+	Id       int64  `json:"id"`
+	Name     string `json:"name"`
+	Avatar   string `json:"avatar,optional"`
+	Phone    string `json:"phone,optional"`
+	Email    string `json:"email,optional"`
+	Password string `json:"password,optional"`
+}
+
+type AdminStatusRequest {
+	Id     int64 `json:"id"`
+	Status int   `json:"status"`
+}
+
+type AdminAssignRoleRequest {
+	AdminId int64   `json:"admin_id"`
+	RoleIds []int64 `json:"role_ids"`
+}
+
+type AdminEnableAgentRequest {
+	AdminId int64 `json:"admin_id"`
+	Enabled int   `json:"enabled"`
+}
+
+type AdminForceLogoutRequest {
+	AdminId int64 `json:"admin_id"`
+}
+
+// ============================================================
+// 操作日志
+// ============================================================
+type LogInfo {
+	Id          int64  `json:"id"`
+	AdminId     int64  `json:"admin_id"`
+	AdminName   string `json:"admin_name,optional"`
+	LogAction   string `json:"log_action"`
+	LogMethod   string `json:"log_method"`
+	RequestUrl  string `json:"request_url"`
+	RequestData string `json:"request_data,optional"`
+	CreatedIp   string `json:"created_ip"`
+	BrowserType string `json:"browser_type"`
+	LogStatus   int    `json:"log_status"`
+	CreatedAt   int64  `json:"created_at"`
+}
+
+type LogListRequest {
+	Page      int    `json:"page,default=1"`
+	PageSize  int    `json:"page_size,default=20"`
+	AdminId   int64  `json:"admin_id,default=0"`
+	LogAction string `json:"log_action,optional"`
+	LogStatus int    `json:"log_status,default=-1"`
+	StartTime int64  `json:"start_time,default=0"`
+	EndTime   int64  `json:"end_time,default=0"`
+}
+
+type LogListData {
+	List     []LogInfo `json:"list"`
+	Total    int64     `json:"total"`
+	Page     int       `json:"page"`
+	PageSize int       `json:"page_size"`
+}
+
+type LogListResponse {
+	Code int         `json:"code"`
+	Msg  string      `json:"msg"`
+	Data LogListData `json:"data"`
+}
+
+// ============================================================
+// 坐席管理（后台视角）
+// ============================================================
+type StaffInfo {
+	StaffId       int64  `json:"staff_id"`
+	Account       string `json:"account"`
+	StaffName     string `json:"staff_name"`
+	StaffNo       string `json:"staff_no"`
+	Avatar        string `json:"avatar"`
+	Email         string `json:"email"`
+	Phone         string `json:"phone"`
+	Role          int    `json:"role"`
+	Status        int    `json:"status"`
+	MaxServe      int    `json:"max_serve"`
+	CurrentServe  int    `json:"current_serve"`
+	IsCheck       int    `json:"is_check"`
+	LastLoginTime int64  `json:"last_login_time"`
+	CreatedAt     int64  `json:"created_at"`
+}
+
+type StaffListRequest {
+	Page     int    `json:"page,default=1"`
+	PageSize int    `json:"page_size,default=20"`
+	Keyword  string `json:"keyword,optional"`
+	Status   int    `json:"status,default=-1"`
+	Role     int    `json:"role,default=-1"`
+}
+
+type StaffListData {
+	List     []StaffInfo `json:"list"`
+	Total    int64       `json:"total"`
+	Page     int         `json:"page"`
+	PageSize int         `json:"page_size"`
+}
+
+type StaffListResponse {
+	Code int           `json:"code"`
+	Msg  string        `json:"msg"`
+	Data StaffListData `json:"data"`
+}
+
+type StaffDetailResponse {
+	Code int       `json:"code"`
+	Msg  string    `json:"msg"`
+	Data StaffInfo `json:"data"`
+}
+
+type StaffCreateRequest {
+	Account   string `json:"account"`
+	Password  string `json:"password"`
+	StaffName string `json:"staff_name"`
+	StaffNo   string `json:"staff_no,optional"`
+	Role      int    `json:"role,default=2"`
+	MaxServe  int    `json:"max_serve,default=5"`
+	Avatar    string `json:"avatar,optional"`
+	Email     string `json:"email,optional"`
+	Phone     string `json:"phone,optional"`
+	IsCheck   int    `json:"is_check,default=1"`
+}
+
+type StaffUpdateRequest {
+	StaffId   int64  `json:"staff_id"`
+	StaffName string `json:"staff_name"`
+	StaffNo   string `json:"staff_no,optional"`
+	Role      int    `json:"role,default=2"`
+	MaxServe  int    `json:"max_serve,default=5"`
+	Avatar    string `json:"avatar,optional"`
+	Email     string `json:"email,optional"`
+	Phone     string `json:"phone,optional"`
+	Password  string `json:"password,optional"`
+}
+
+type StaffStatusRequest {
+	StaffId int64 `json:"staff_id"`
+	IsCheck int   `json:"is_check"`
+}
+
+// ============================================================
+// 系统配置
+// ============================================================
+type ConfigInfo {
+	Id          int64  `json:"id"`
+	Key         string `json:"key"`
+	Value       string `json:"value"`
+	Description string `json:"description"`
+	UpdatedAt   int64  `json:"updated_at"`
+}
+
+type ConfigListRequest {
+	Keyword string `json:"keyword,optional"`
+}
+
+type ConfigListResponse {
+	Code int          `json:"code"`
+	Msg  string       `json:"msg"`
+	Data []ConfigInfo `json:"data"`
+}
+
+type ConfigCreateRequest {
+	Key         string `json:"key"`
+	Value       string `json:"value"`
+	Description string `json:"description"`
+}
+
+type ConfigUpdateRequest {
+	Id    int64  `json:"id"`
+	Value string `json:"value"`
+}
+
+// ============================================================
+// 公告管理
+// ============================================================
+type AnnouncementInfo {
+	Id        int64  `json:"id"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Priority  int    `json:"priority"`
+	Status    int    `json:"status"`
+	CreatedBy int64  `json:"created_by"`
+	PublishAt int64  `json:"publish_at"`
+	ExpireAt  int64  `json:"expire_at"`
+	CreatedAt int64  `json:"created_at"`
+	UpdatedAt int64  `json:"updated_at"`
+}
+
+type AnnouncementListRequest {
+	Page     int `json:"page,default=1"`
+	PageSize int `json:"page_size,default=20"`
+	Status   int `json:"status,default=-1"`
+	Priority int `json:"priority,default=-1"`
+}
+
+type AnnouncementListData {
+	List     []AnnouncementInfo `json:"list"`
+	Total    int64              `json:"total"`
+	Page     int                `json:"page"`
+	PageSize int                `json:"page_size"`
+}
+
+type AnnouncementListResponse {
+	Code int                  `json:"code"`
+	Msg  string               `json:"msg"`
+	Data AnnouncementListData `json:"data"`
+}
+
+type AnnouncementDetailResponse {
+	Code int              `json:"code"`
+	Msg  string           `json:"msg"`
+	Data AnnouncementInfo `json:"data"`
+}
+
+type AnnouncementCreateRequest {
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Priority  int    `json:"priority,default=0"`
+	Status    int    `json:"status,default=0"`
+	PublishAt int64  `json:"publish_at,default=0"`
+	ExpireAt  int64  `json:"expire_at,default=0"`
+}
+
+type AnnouncementUpdateRequest {
+	Id        int64  `json:"id"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	Priority  int    `json:"priority,default=0"`
+	Status    int    `json:"status,default=0"`
+	PublishAt int64  `json:"publish_at,default=0"`
+	ExpireAt  int64  `json:"expire_at,default=0"`
+}
+
+type AnnouncementPublishRequest {
+	Id     int64 `json:"id"`
+	Status int   `json:"status"`
+}
+
+// ============================================================
+// 标签管理
+// ============================================================
+type TagInfo {
+	Id        int64  `json:"id"`
+	Name      string `json:"name"`
+	Type      int    `json:"type"`
+	Color     string `json:"color"`
+	Status    int    `json:"status"`
+	CreatedAt int64  `json:"created_at"`
+}
+
+type TagListRequest {
+	Page     int `json:"page,default=1"`
+	PageSize int `json:"page_size,default=20"`
+	Type     int `json:"type,default=-1"`
+}
+
+type TagListData {
+	List     []TagInfo `json:"list"`
+	Total    int64     `json:"total"`
+	Page     int       `json:"page"`
+	PageSize int       `json:"page_size"`
+}
+
+type TagListResponse {
+	Code int         `json:"code"`
+	Msg  string      `json:"msg"`
+	Data TagListData `json:"data"`
+}
+
+type TagCreateRequest {
+	Name  string `json:"name"`
+	Type  int    `json:"type,default=1"`
+	Color string `json:"color,default=#1890ff"`
+}
+
+type TagUpdateRequest {
+	Id     int64  `json:"id"`
+	Name   string `json:"name"`
+	Type   int    `json:"type,default=1"`
+	Color  string `json:"color,default=#1890ff"`
+	Status int    `json:"status,default=1"`
+}
+
+// ============================================================
+// 快捷回复分类
+// ============================================================
+type QuickReplyCategoryInfo {
+	Id       int64                    `json:"id"`
+	Name     string                   `json:"name"`
+	ParentId int64                    `json:"parent_id"`
+	Sort     int                      `json:"sort"`
+	Children []QuickReplyCategoryInfo `json:"children,optional"`
+}
+
+type QuickReplyCategoryTreeResponse {
+	Code int                      `json:"code"`
+	Msg  string                   `json:"msg"`
+	Data []QuickReplyCategoryInfo `json:"data"`
+}
+
+type QuickReplyCategoryCreateRequest {
+	Name     string `json:"name"`
+	ParentId int64  `json:"parent_id,default=0"`
+	Sort     int    `json:"sort,default=0"`
+}
+
+type QuickReplyCategoryUpdateRequest {
+	Id       int64  `json:"id"`
+	Name     string `json:"name"`
+	ParentId int64  `json:"parent_id,default=0"`
+	Sort     int    `json:"sort,default=0"`
+}
+
+// ============================================================
+// 快捷回复
+// ============================================================
+type QuickReplyInfo {
+	Id         int64  `json:"id"`
+	CategoryId int64  `json:"category_id"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+	Type       int    `json:"type"`
+	Sort       int    `json:"sort"`
+	CreatedAt  int64  `json:"created_at"`
+	UpdatedAt  int64  `json:"updated_at"`
+}
+
+type QuickReplyListRequest {
+	Page       int    `json:"page,default=1"`
+	PageSize   int    `json:"page_size,default=20"`
+	CategoryId int64  `json:"category_id,default=0"`
+	Type       int    `json:"type,default=-1"`
+	Keyword    string `json:"keyword,optional"`
+}
+
+type QuickReplyListData {
+	List     []QuickReplyInfo `json:"list"`
+	Total    int64            `json:"total"`
+	Page     int              `json:"page"`
+	PageSize int              `json:"page_size"`
+}
+
+type QuickReplyListResponse {
+	Code int                `json:"code"`
+	Msg  string             `json:"msg"`
+	Data QuickReplyListData `json:"data"`
+}
+
+type QuickReplyCreateRequest {
+	CategoryId int64  `json:"category_id,default=0"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+	Type       int    `json:"type,default=1"`
+	Sort       int    `json:"sort,default=0"`
+}
+
+type QuickReplyUpdateRequest {
+	Id         int64  `json:"id"`
+	CategoryId int64  `json:"category_id,default=0"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+	Type       int    `json:"type,default=1"`
+	Sort       int    `json:"sort,default=0"`
+}
+
+// ============================================================
+// 工单管理（后台视角）
+// ============================================================
+type WorkOrderInfo {
+	Id          int64  `json:"id"`
+	OrderNo     string `json:"order_no"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	SessionId   int64  `json:"session_id"`
+	VisitorId   int64  `json:"visitor_id"`
+	StaffId     int64  `json:"staff_id"`
+	Status      int    `json:"status"`
+	Priority    int    `json:"priority"`
+	AssigneeId  int64  `json:"assignee_id"`
+	Department  string `json:"department"`
+	CreatedAt   int64  `json:"created_at"`
+	UpdatedAt   int64  `json:"updated_at"`
+}
+
+type WorkOrderListRequest {
+	Page       int    `json:"page,default=1"`
+	PageSize   int    `json:"page_size,default=20"`
+	Status     int    `json:"status,default=-1"`
+	Priority   int    `json:"priority,default=-1"`
+	AssigneeId int64  `json:"assignee_id,default=0"`
+	Keyword    string `json:"keyword,optional"`
+}
+
+type WorkOrderListData {
+	List     []WorkOrderInfo `json:"list"`
+	Total    int64           `json:"total"`
+	Page     int             `json:"page"`
+	PageSize int             `json:"page_size"`
+}
+
+type WorkOrderListResponse {
+	Code int               `json:"code"`
+	Msg  string            `json:"msg"`
+	Data WorkOrderListData `json:"data"`
+}
+
+type WorkOrderDetailResponse {
+	Code int           `json:"code"`
+	Msg  string        `json:"msg"`
+	Data WorkOrderInfo `json:"data"`
+}
+
+type WorkOrderAssignRequest {
+	Id         int64  `json:"id"`
+	AssigneeId int64  `json:"assignee_id"`
+	Department string `json:"department,optional"`
+}
+
+// ============================================================
+// 仪表盘
+// ============================================================
+type DashboardStats {
+	AdminCount       int64 `json:"admin_count"`
+	StaffCount       int64 `json:"staff_count"`
+	OnlineStaffCount int64 `json:"online_staff_count"`
+	SystemEnabled    int   `json:"system_enabled"`
+}
+
+type DashboardResponse {
+	Code int            `json:"code"`
+	Msg  string         `json:"msg"`
+	Data DashboardStats `json:"data"`
+}
+
+// ============================================================
+// 通用响应（无 data）
+// ============================================================
+type SuccessResponse {
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+}
+
+type IdResponse {
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+	Data IdData `json:"data"`
+}
+
+type IdData {
+	Id int64 `json:"id"`
+}
+
+// ============================================================
+// 服务路由
+// ============================================================
+@server (
+	prefix: /api/v1/admin
+	group:  admin
+)
+service admin {
+	// -------- 认证 --------
+	@handler Login
+	post /login (LoginRequest) returns (LoginResponse)
+
+	@handler Logout
+	post /logout returns (SuccessResponse)
+
+	@handler ChangePassword
+	put /password (ChangePasswordRequest) returns (SuccessResponse)
+
+	// -------- 权限（菜单）管理 --------
+	@handler PermissionTree
+	get /permission/tree returns (PermissionTreeResponse)
+
+	@handler PermissionCreate
+	post /permission/create (PermissionCreateRequest) returns (IdResponse)
+
+	@handler PermissionUpdate
+	put /permission/:id (PermissionUpdateRequest) returns (SuccessResponse)
+
+	@handler PermissionDelete
+	delete /permission/:id (IdRequest) returns (SuccessResponse)
+
+	// -------- 角色管理 --------
+	@handler RoleList
+	get /role/list (RoleListRequest) returns (RoleListResponse)
+
+	@handler RoleDetail
+	get /role/:id (IdRequest) returns (RoleDetailResponse)
+
+	@handler RoleCreate
+	post /role/create (RoleCreateRequest) returns (IdResponse)
+
+	@handler RoleUpdate
+	put /role/:id (RoleUpdateRequest) returns (SuccessResponse)
+
+	@handler RoleDelete
+	delete /role/:id (IdRequest) returns (SuccessResponse)
+
+	@handler RoleAssignPermission
+	put /role/:id/permissions (RoleAssignPermissionRequest) returns (SuccessResponse)
+
+	// -------- 管理员管理 --------
+	@handler AdminList
+	get /user/list (AdminListRequest) returns (AdminListResponse)
+
+	@handler AdminDetail
+	get /user/:id (IdRequest) returns (AdminDetailResponse)
+
+	@handler AdminCreate
+	post /user/create (AdminCreateRequest) returns (IdResponse)
+
+	@handler AdminUpdate
+	put /user/:id (AdminUpdateRequest) returns (SuccessResponse)
+
+	@handler AdminDelete
+	delete /user/:id (IdRequest) returns (SuccessResponse)
+
+	@handler AdminStatus
+	put /user/:id/status (AdminStatusRequest) returns (SuccessResponse)
+
+	@handler AdminAssignRole
+	put /user/:id/roles (AdminAssignRoleRequest) returns (SuccessResponse)
+
+	@handler AdminEnableAgent
+	put /user/:id/enable-agent (AdminEnableAgentRequest) returns (SuccessResponse)
+
+	@handler AdminForceLogout
+	put /user/:id/force-logout (AdminForceLogoutRequest) returns (SuccessResponse)
+
+	// -------- 操作日志 --------
+	@handler LogList
+	get /log/list (LogListRequest) returns (LogListResponse)
+
+	@handler LogDelete
+	delete /log/:id (IdRequest) returns (SuccessResponse)
+
+	@handler LogBatchDelete
+	post /log/batch-delete (IdsRequest) returns (SuccessResponse)
+
+	// -------- 坐席管理 --------
+	@handler StaffList
+	get /staff/list (StaffListRequest) returns (StaffListResponse)
+
+	@handler StaffDetail
+	get /staff/:id (IdRequest) returns (StaffDetailResponse)
+
+	@handler StaffCreate
+	post /staff/create (StaffCreateRequest) returns (IdResponse)
+
+	@handler StaffUpdate
+	put /staff/:id (StaffUpdateRequest) returns (SuccessResponse)
+
+	@handler StaffDelete
+	delete /staff/:id (IdRequest) returns (SuccessResponse)
+
+	@handler StaffStatus
+	put /staff/:id/status (StaffStatusRequest) returns (SuccessResponse)
+
+	// -------- 系统配置 --------
+	@handler ConfigList
+	get /config/list (ConfigListRequest) returns (ConfigListResponse)
+
+	@handler ConfigCreate
+	post /config/create (ConfigCreateRequest) returns (SuccessResponse)
+
+	@handler ConfigUpdate
+	put /config/:id (ConfigUpdateRequest) returns (SuccessResponse)
+
+	@handler ConfigDelete
+	delete /config/:id (IdRequest) returns (SuccessResponse)
+
+	// -------- 公告管理 --------
+	@handler AnnouncementList
+	get /announcement/list (AnnouncementListRequest) returns (AnnouncementListResponse)
+
+	@handler AnnouncementDetail
+	get /announcement/:id (IdRequest) returns (AnnouncementDetailResponse)
+
+	@handler AnnouncementCreate
+	post /announcement/create (AnnouncementCreateRequest) returns (IdResponse)
+
+	@handler AnnouncementUpdate
+	put /announcement/:id (AnnouncementUpdateRequest) returns (SuccessResponse)
+
+	@handler AnnouncementDelete
+	delete /announcement/:id (IdRequest) returns (SuccessResponse)
+
+	@handler AnnouncementPublish
+	put /announcement/:id/publish (AnnouncementPublishRequest) returns (SuccessResponse)
+
+	// -------- 标签管理 --------
+	@handler TagList
+	get /tag/list (TagListRequest) returns (TagListResponse)
+
+	@handler TagCreate
+	post /tag/create (TagCreateRequest) returns (IdResponse)
+
+	@handler TagUpdate
+	put /tag/:id (TagUpdateRequest) returns (SuccessResponse)
+
+	@handler TagDelete
+	delete /tag/:id (IdRequest) returns (SuccessResponse)
+
+	// -------- 快捷回复分类 --------
+	@handler QuickReplyCategoryTree
+	get /quick-reply/category/tree returns (QuickReplyCategoryTreeResponse)
+
+	@handler QuickReplyCategoryCreate
+	post /quick-reply/category/create (QuickReplyCategoryCreateRequest) returns (IdResponse)
+
+	@handler QuickReplyCategoryUpdate
+	put /quick-reply/category/:id (QuickReplyCategoryUpdateRequest) returns (SuccessResponse)
+
+	@handler QuickReplyCategoryDelete
+	delete /quick-reply/category/:id (IdRequest) returns (SuccessResponse)
+
+	// -------- 快捷回复 --------
+	@handler QuickReplyList
+	get /quick-reply/list (QuickReplyListRequest) returns (QuickReplyListResponse)
+
+	@handler QuickReplyCreate
+	post /quick-reply/create (QuickReplyCreateRequest) returns (IdResponse)
+
+	@handler QuickReplyUpdate
+	put /quick-reply/:id (QuickReplyUpdateRequest) returns (SuccessResponse)
+
+	@handler QuickReplyDelete
+	delete /quick-reply/:id (IdRequest) returns (SuccessResponse)
+
+	// -------- 工单管理 --------
+	@handler WorkOrderList
+	get /work-order/list (WorkOrderListRequest) returns (WorkOrderListResponse)
+
+	@handler WorkOrderDetail
+	get /work-order/:id (IdRequest) returns (WorkOrderDetailResponse)
+
+	@handler WorkOrderAssign
+	put /work-order/:id/assign (WorkOrderAssignRequest) returns (SuccessResponse)
+
+	@handler WorkOrderClose
+	put /work-order/:id/close (IdRequest) returns (SuccessResponse)
+
+	// -------- 仪表盘 --------
+	@handler Dashboard
+	get /dashboard/stats returns (DashboardResponse)
+}
+

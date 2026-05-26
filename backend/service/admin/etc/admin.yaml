@@ -1,0 +1,15 @@
+Name: admin-api
+Host: 0.0.0.0
+Port: 8880
+
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/online_kefu2?charset=utf8mb4&parseTime=true&loc=Local
+
+Redis:
+  Addr: 127.0.0.1:6379
+  Password: ""
+  DB: 0
+
+JWT:
+  Secret: "kefu-admin-jwt-secret-key-2024"
+  Expire: 7200

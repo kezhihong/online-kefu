@@ -1,0 +1,1 @@
+- [Go 查询方法优先用 Partial](go_query_partial.md) — 自定义结构体查询时用 QueryRowPartialCtx/QueryRowsPartialCtx，不用 QueryRowCtx/QueryRowsCtx
