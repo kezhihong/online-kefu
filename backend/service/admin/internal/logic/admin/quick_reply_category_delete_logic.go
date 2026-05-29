@@ -5,11 +5,13 @@ package admin
 
 import (
 	"context"
+	"fmt"
 
 	"admin/internal/svc"
 	"admin/internal/types"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/stores/sqlx"
 )
 
 type QuickReplyCategoryDeleteLogic struct {
@@ -57,23 +59,35 @@ func (l *QuickReplyCategoryDeleteLogic) QuickReplyCategoryDelete(req *types.IdRe
 	idsToDelete = append(idsToDelete, uint64(req.Id))
 	collectIds(uint64(req.Id))
 
-	// 2. delete all quick replies in all affected categories
-	for _, catId := range idsToDelete {
-		deleteRepliesQuery := "DELETE FROM `kf_quick_reply` WHERE `category_id` = ?"
-		_, err = l.svcCtx.SqlConn.Exec(deleteRepliesQuery, catId)
-		if err != nil {
-			l.Logger.Errorf("delete quick replies in category %d error: %v", catId, err)
-			return nil, err
+	// 2. delete all in a transaction for atomicity
+	err = l.svcCtx.SqlConn.Transact(func(session sqlx.Session) error {
+		// delete all quick replies in all affected categories
+		for _, catId := range idsToDelete {
+			_, err := session.Exec("DELETE FROM `kf_quick_reply` WHERE `category_id` = ?", catId)
+			if err != nil {
+				l.Logger.Errorf("delete quick replies in category %d error: %v", catId, err)
+				return err
+			}
 		}
+		// delete categories from bottom up (descendants first)
+		for i := len(idsToDelete) - 1; i >= 0; i-- {
+			_, err := session.Exec("DELETE FROM `kf_quick_reply_category` WHERE `id` = ?", idsToDelete[i])
+			if err != nil {
+				l.Logger.Errorf("delete category %d error: %v", idsToDelete[i], err)
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		l.Logger.Errorf("transaction failed during category deletion: %v", err)
+		return nil, err
 	}
 
-	// 3. delete categories from bottom up (descendants first)
-	for i := len(idsToDelete) - 1; i >= 0; i-- {
-		err = l.svcCtx.KfQuickReplyCatModel.Delete(l.ctx, idsToDelete[i])
-		if err != nil {
-			l.Logger.Errorf("delete category %d error: %v", idsToDelete[i], err)
-			return nil, err
-		}
+	// 3. invalidate cache for all deleted categories
+	for _, catId := range idsToDelete {
+		cacheKey := fmt.Sprintf("%s%v", "cache:kfQuickReplyCategory:id:", catId)
+		l.svcCtx.Redis.Del(cacheKey)
 	}
 
 	return &types.SuccessResponse{Code: 0, Msg: "success"}, nil

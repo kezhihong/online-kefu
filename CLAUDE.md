@@ -19,14 +19,14 @@
 | message-service | `backend/service/message/` | 消息收发、WebSocket（规划中） |
 | agent-service | `backend/service/agent/` | 坐席状态、负载均衡（规划中） |
 | upload-service | `backend/service/upload/` | 文件上传、签名 URL（规划中） |
-| 共享库 | `backend/pkg/` | 错误码、雪花算法、WS 工具 |
+| 共享库 | `backend/pkg/` | 错误码、WS 工具 |
 | 建表 | `sql/install.sql` | 所有建表语句统一维护于此 |
 
 ## 强制规则
 
 ### 数据库
 - 表/字段 `snake_case`，`NOT NULL` + DEFAULT + COMMENT
-- 主键 `BIGINT` 自增；高频表 `session_id`/`msg_id` 用雪花 int64
+- 主键 `BIGINT` 自增；高频表 `session_id`/`msg_id`  int64
 - 时间仅 `int`（Unix 秒），禁止 `datetime`/`timestamp`
 - 金额 `DECIMAL(16,4)`，状态枚举用 `TINYINT`
 - 字符集 `utf8mb4`，引擎 `InnoDB`，不建外键
@@ -36,8 +36,37 @@
 - `gofmt`、驼峰、显式 error、`context.Context`
 - 分层：handler(HTTP绑定) → logic(业务) → model，`svc/ServiceContext` 注入依赖
 - 优先 `QueryRowPartialCtx`/`QueryRowsPartialCtx`（自定义结构体必须用）
-- API 响应 `{code, msg, data}`，错误码用 go-zero `errors.Code`
+- API 响应 `{code, msg, data}`
 - 日志 `logx.Infow`/`Errorw` 带 `request_id`
+- 文件命名使用下划线分割，如 user_logic.go
+- 必须使用 gofmt 和 goimports 格式化所有代码
+- 导出函数必须有注释，格式 // FuncName 功能描述。
+
+### Go错误处理
+- 使用 go-zero 的 errors 包或自定义错误类型，所有错误必须携带上下文信息。
+- 业务错误码统一管理在 common/errorx 中，按模块分段
+
+| 范围 | 服务 |
+|------|------|
+| 70000–79999 | admin-service |
+| 60000–69999 | 通用（鉴权、限流、参数校验） |
+
+。
+
+### 日志规范
+- 统一使用 logx，从 svcCtx 获取，禁止使用 fmt.Println。
+- 日志必须带 traceId，在入口层通过 context 传递。
+- Info 记录核心流程节点，Debug 记录调试详情，Error 记录错误信息。
+- 禁止打印敏感信息（密码、身份证号等），可脱敏处理。
+
+### API 规范
+
+- RESTful：`/api/v1/{resource}[/:id][/{action}]`
+- 响应：`{code:0, msg:"ok", data:{...}}`
+- 分页：`{code:0, data:{list:[], total:100, page:1, page_size:20}}`
+
+
+
 
 ### Vue 3
 - Composition API + `<script setup>`，组件 PascalCase/文件 kebab-case，Pinia，scoped 样式

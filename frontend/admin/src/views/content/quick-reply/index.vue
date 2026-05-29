@@ -52,7 +52,7 @@
           @keyup.enter="fetchReplyList"
         />
         <el-button type="primary" @click="fetchReplyList">搜索</el-button>
-        <el-button type="success" @click="openCreateReply" :disabled="!currentCategoryId">新增回复</el-button>
+        <el-button type="success" @click="openCreateReply">新增回复</el-button>
       </div>
 
       <el-table :data="replyList" border stripe v-loading="replyLoading" style="width: 100%;">
@@ -199,7 +199,12 @@ async function fetchCategoryTree() {
 }
 
 function onCategoryClick(data) {
-  currentCategoryId.value = data.id
+  if (currentCategoryId.value === data.id) {
+    currentCategoryId.value = null
+  } else {
+    currentCategoryId.value = data.id
+  }
+  pagination.page = 1
   fetchReplyList()
 }
 

@@ -119,7 +119,7 @@ CREATE TABLE IF NOT EXISTS `kf_admin_log` (
 
 -- 访客表（无需账号，仅昵称即可发起咨询）
 CREATE TABLE IF NOT EXISTS `kf_visitor` (
-    `visitor_id` BIGINT UNSIGNED NOT NULL COMMENT '访客唯一标识（雪花算法）',
+    `visitor_id` BIGINT UNSIGNED NOT NULL COMMENT '访客唯一标识',
     `nickname` VARCHAR(128) NOT NULL DEFAULT '' COMMENT '昵称',
     `avatar` VARCHAR(512) NOT NULL DEFAULT '' COMMENT '头像 URL',
     `last_ip` VARCHAR(45) NOT NULL DEFAULT '' COMMENT '最近访问 IP',
@@ -157,9 +157,9 @@ CREATE TABLE IF NOT EXISTS `kf_staff` (
 -- 3. 会话与消息
 -- ============================================================
 
--- 会话表（id 使用雪花算法）
+-- 会话表
 CREATE TABLE IF NOT EXISTS `kf_session` (
-    `id` BIGINT UNSIGNED NOT NULL COMMENT '会话 ID（雪花算法）',
+    `id` BIGINT UNSIGNED NOT NULL COMMENT '会话 ID',
     `visitor_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '访客 ID',
     `staff_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '坐席 ID',
     `status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '状态：0=排队中，1=进行中，2=已结束，3=已转接',
@@ -181,7 +181,7 @@ CREATE TABLE IF NOT EXISTS `kf_session` (
 -- 消息表（msg_id 使用雪花算法）
 CREATE TABLE IF NOT EXISTS `kf_message` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `msg_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '消息 ID（雪花算法，全局唯一）',
+    `msg_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '消息 ID',
     `session_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '会话 ID',
     `type` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '消息类型：1=文本，2=图片，3=语音，4=视频，5=文件，6=富文本',
     `from_type` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '发送者类型：1=客户，2=坐席',
@@ -199,30 +199,7 @@ CREATE TABLE IF NOT EXISTS `kf_message` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='消息表';
 
 -- ============================================================
--- 4. 排队
--- ============================================================
-
--- 排队记录表
-CREATE TABLE IF NOT EXISTS `kf_queue` (
-    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `session_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '会话 ID',
-    `visitor_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '访客 ID',
-    `priority` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '优先级（数值越大越优先）',
-    `status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '状态：0=等待中，1=分配中，2=已分配，3=已放弃',
-    `enqueue_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '入队时间',
-    `dequeue_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '出队时间',
-    `wait_duration` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '等待时长（秒）',
-    `abandon_reason` VARCHAR(128) NOT NULL DEFAULT '' COMMENT '放弃原因',
-    `created_at` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
-    `updated_at` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
-    PRIMARY KEY (`id`),
-    INDEX `idx_session_id` (`session_id`),
-    INDEX `idx_status` (`status`),
-    INDEX `idx_enqueue_time` (`enqueue_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='排队记录表';
-
--- ============================================================
--- 5. 快捷回复
+-- 4. 快捷回复
 -- ============================================================
 
 -- 快捷回复分类表
@@ -256,7 +233,7 @@ CREATE TABLE IF NOT EXISTS `kf_quick_reply` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='快捷回复表';
 
 -- ============================================================
--- 6. 标签
+-- 5. 标签
 -- ============================================================
 
 -- 标签表
@@ -308,7 +285,7 @@ CREATE TABLE IF NOT EXISTS `kf_visitor_note` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='访客备注表';
 
 -- ============================================================
--- 7. 文件上传
+-- 6. 文件上传
 -- ============================================================
 
 -- 上传文件表
@@ -332,7 +309,7 @@ CREATE TABLE IF NOT EXISTS `kf_upload_file` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='上传文件表';
 
 -- ============================================================
--- 8. 满意度评价
+-- 7. 满意度评价
 -- ============================================================
 
 -- 满意度评价表
@@ -355,7 +332,7 @@ CREATE TABLE IF NOT EXISTS `kf_evaluation` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='满意度评价表';
 
 -- ============================================================
--- 9. 工单系统
+-- 8. 工单系统
 -- ============================================================
 
 -- 工单表
@@ -394,7 +371,7 @@ CREATE TABLE IF NOT EXISTS `kf_work_order_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单操作日志表';
 
 -- ============================================================
--- 10. 系统管理
+-- 9. 系统管理
 -- ============================================================
 
 -- 公告表
@@ -425,7 +402,7 @@ CREATE TABLE IF NOT EXISTS `kf_announcement_read` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公告已读记录表';
 
 -- ============================================================
--- 11. 系统配置
+-- 10. 系统配置
 -- ============================================================
 
 -- 系统配置表
@@ -455,7 +432,7 @@ CREATE TABLE IF NOT EXISTS `kf_outbound_call` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='外呼记录表';
 
 -- ============================================================
--- 12. 增量升级（安全，可重复执行）
+-- 11. 增量升级（安全，可重复执行）
 -- ============================================================
 
 DROP PROCEDURE IF EXISTS AddColumnIfNotExists;
@@ -492,7 +469,7 @@ CALL AddColumnIfNotExists('kf_admin', 'token_version', 'ALTER TABLE `kf_admin` A
 DROP PROCEDURE IF EXISTS AddColumnIfNotExists;
 
 -- ============================================================
--- 13. 初始数据
+-- 12. 初始数据
 -- ============================================================
 
 -- ---------------------------- 后台管理系统 ----------------------------
