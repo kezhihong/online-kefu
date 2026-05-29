@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS `kf_session` (
     INDEX `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='会话表';
 
--- 消息表（msg_id 使用雪花算法）
+-- 消息表msg_id
 CREATE TABLE IF NOT EXISTS `kf_message` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
     `msg_id` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '消息 ID',
