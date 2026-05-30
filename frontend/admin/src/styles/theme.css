@@ -1,0 +1,63 @@
+/* ============================================
+   在线客服系统 — 蓝色简洁优雅主题
+   ============================================ */
+
+:root {
+  /* ===== 品牌色（优雅蓝） ===== */
+  --color-primary: #4A90D9;
+  --color-primary-light: #6BA5E7;
+  --color-primary-lighter: #A8CFF0;
+  --color-primary-dark: #357ABD;
+  --color-primary-bg: #EDF4FC;
+
+  /* ===== 侧边栏 ===== */
+  --sidebar-bg: #1B3356;
+  --sidebar-text: #B0C4DE;
+  --sidebar-active: #5BA0F2;
+  --sidebar-hover: #243F63;
+
+  /* ===== 页面背景 ===== */
+  --bg-page: #F2F5FA;
+  --bg-white: #FFFFFF;
+
+  /* ===== 文字 ===== */
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #C0C4CC;
+
+  /* ===== 边框 ===== */
+  --border-base: #E4E7ED;
+  --border-light: #EBEEF5;
+  --border-lighter: #F2F6FC;
+
+  /* ===== 功能色 ===== */
+  --color-success: #67C23A;
+  --color-warning: #E6A23C;
+  --color-danger: #F56C6C;
+  --color-info: #909399;
+
+  /* ===== 渐变 ===== */
+  --gradient-login: linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #1B5BA0 100%);
+  --gradient-float-btn: linear-gradient(135deg, #5BA0F2 0%, #4A90D9 100%);
+
+  /* ===== 阴影 ===== */
+  --shadow-card: 0 2px 12px rgba(74, 144, 217, 0.08);
+  --shadow-float: 0 4px 20px rgba(74, 144, 217, 0.25);
+
+  /* ===== 圆角 ===== */
+  --radius-base: 6px;
+  --radius-lg: 10px;
+
+  /* ============================================
+     覆盖 Element Plus CSS 变量
+     ============================================ */
+  --el-color-primary: #4A90D9;
+  --el-color-primary-light-3: #6BA5E7;
+  --el-color-primary-light-5: #93C0EF;
+  --el-color-primary-light-7: #B8D6F4;
+  --el-color-primary-light-8: #D2E6F8;
+  --el-color-primary-light-9: #EDF4FC;
+  --el-color-primary-dark-2: #357ABD;
+  --el-bg-color-page: #F2F5FA;
+}

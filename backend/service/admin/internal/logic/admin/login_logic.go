@@ -84,6 +84,17 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 
 	l.logLogin(admin, admin.Id, req.Account, "登录成功", true)
 
+	// Check if admin is also an agent
+	var isAgent int
+	var staffId int64
+	if admin.StaffId > 0 {
+		staff, err := l.svcCtx.KfStaffModel.FindOne(l.ctx, admin.StaffId)
+		if err == nil && staff != nil && staff.IsCheck == 1 {
+			isAgent = 1
+			staffId = int64(staff.StaffId)
+		}
+	}
+
 	return &types.LoginResponse{
 		Code: 0,
 		Msg:  "ok",
@@ -93,6 +104,8 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 			Account:     admin.Account,
 			Name:        admin.Name,
 			Avatar:      admin.Avatar,
+			StaffId:     staffId,
+			IsAgent:     isAgent,
 			Permissions: perms,
 		},
 	}, nil

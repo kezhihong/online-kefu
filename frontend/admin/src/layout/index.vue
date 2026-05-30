@@ -1,15 +1,15 @@
 <template>
-  <el-container style="height: 100vh">
-    <el-aside :width="isCollapse ? '64px' : '220px'" style="background-color: #304156; transition: width 0.3s; overflow: hidden;">
-      <div style="height: 60px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: bold; white-space: nowrap;">
+  <el-container class="layout-container">
+    <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
+      <div class="layout-logo">
         <span v-if="!isCollapse">在线客服管理</span>
         <span v-else>客服</span>
       </div>
       <el-menu
         :default-active="activeMenu"
-        background-color="#304156"
-        text-color="#bfcbd9"
-        active-text-color="#409eff"
+        background-color="var(--sidebar-bg)"
+        text-color="var(--sidebar-text)"
+        active-text-color="var(--sidebar-active)"
         :collapse="isCollapse"
         :collapse-transition="false"
         router
@@ -19,17 +19,17 @@
     </el-aside>
 
     <el-container>
-      <el-header style="height: 60px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e6e6e6; background: #fff; padding: 0 20px;">
-        <div style="display: flex; align-items: center;">
-          <el-icon style="font-size: 20px; cursor: pointer; margin-right: 16px;" @click="isCollapse = !isCollapse">
+      <el-header class="layout-header">
+        <div class="header-left">
+          <el-icon class="collapse-icon" @click="isCollapse = !isCollapse">
             <Fold v-if="!isCollapse" />
             <Expand v-else />
           </el-icon>
-          <span style="font-size: 16px;">{{ route.meta.title }}</span>
+          <span class="header-title">{{ route.meta.title }}</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 16px;">
+        <div class="header-right">
           <el-dropdown trigger="click" @command="handleCommand">
-            <span style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <span class="user-dropdown">
               <el-avatar :size="32" :src="auth.avatar" />
               <span>{{ auth.name }}</span>
               <el-icon><ArrowDown /></el-icon>
@@ -44,10 +44,16 @@
         </div>
       </el-header>
 
-      <el-main style="background: #f0f2f5; padding: 20px;">
+      <el-main class="layout-main">
         <router-view />
       </el-main>
     </el-container>
+
+    <!-- Agent workbench floating button -->
+    <div v-if="auth.canAccessWorkbench" class="workbench-float-btn" @click="openWorkbench" title="打开坐席工作台">
+      <el-icon :size="22"><Headset /></el-icon>
+      <span class="float-btn-text">坐席系统</span>
+    </div>
 
     <!-- Change password dialog -->
     <el-dialog v-model="pwdDialogVisible" title="修改密码" width="400px" :close-on-click-modal="false">
@@ -74,7 +80,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Fold, Expand, ArrowDown } from '@element-plus/icons-vue'
+import { Fold, Expand, ArrowDown, Headset } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/api'
 import SidebarItem from './SidebarItem.vue'
@@ -141,6 +147,10 @@ function handleCommand(cmd) {
   }
 }
 
+function openWorkbench() {
+  window.open('/workbench', '_blank')
+}
+
 async function handleChangePassword() {
   const valid = await pwdFormRef.value.validate().catch(() => false)
   if (!valid) return
@@ -158,3 +168,109 @@ async function handleChangePassword() {
   }
 }
 </script>
+
+<style scoped>
+.layout-container {
+  height: 100vh;
+}
+
+.layout-aside {
+  background-color: var(--sidebar-bg);
+  transition: width 0.3s;
+  overflow: hidden;
+}
+
+.layout-logo {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  white-space: nowrap;
+  letter-spacing: 2px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.layout-header {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-white);
+  padding: 0 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 20px;
+  cursor: pointer;
+  margin-right: 16px;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.collapse-icon:hover {
+  color: var(--color-primary);
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-dropdown {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.layout-main {
+  background: var(--bg-page);
+  padding: 20px;
+}
+
+.workbench-float-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 80px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gradient-float-btn);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-float);
+  transition: all 0.3s;
+  z-index: 1000;
+}
+.workbench-float-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 24px rgba(74, 144, 217, 0.5);
+}
+.workbench-float-btn .float-btn-text {
+  font-size: 10px;
+  margin-top: 2px;
+  line-height: 1;
+}
+</style>

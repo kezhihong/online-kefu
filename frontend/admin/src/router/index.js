@@ -8,6 +8,22 @@ const routes = [
     component: () => import('@/views/login/index.vue'),
     meta: { title: '登录' }
   },
+  // ===== 客服坐席工作台（独立布局，无管理后台侧边栏） =====
+  {
+    path: '/workbench',
+    component: () => import('@/views/workbench/layout/index.vue'),
+    redirect: '/workbench/chat',
+    meta: { title: '客服坐席工作台' },
+    children: [
+      {
+        path: 'chat',
+        name: 'WorkbenchChat',
+        component: () => import('@/views/workbench/chat/index.vue'),
+        meta: { title: '会话工作台' }
+      }
+    ]
+  },
+  // ===== 后台管理 =====
   {
     path: '/',
     component: () => import('@/layout/index.vue'),
@@ -89,8 +105,17 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - 后台管理` : '后台管理'
   const auth = useAuthStore()
+
+  // 坐席工作台路由
+  if (to.path.startsWith('/workbench')) {
+    document.title = to.meta.title ? `${to.meta.title}` : '客服坐席工作台'
+    if (!auth.token) return next('/login')
+    if (!auth.canAccessWorkbench) return next('/dashboard')
+    return next()
+  }
+
+  document.title = to.meta.title ? `${to.meta.title} - 后台管理` : '后台管理'
   if (to.path === '/login') {
     if (auth.token) return next('/dashboard')
     return next()

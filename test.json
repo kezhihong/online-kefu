@@ -1,0 +1,93 @@
+{
+  "@timestamp": "2026-05-30T17:36:21.158+08:00",
+  "caller": "admin/session_list_logic.go:89",
+  "content": "当前sesionList",
+  "level": "info",
+  "sessions": [
+    {
+      "SessionId": 1780129150675251,
+      "VisitorId": 1780129150672254,
+      "StaffId": 5,
+      "Status": 1,
+      "Channel": 0,
+      "Source": 0,
+      "QueuePosition": 1,
+      "VisitorInfo": {
+        "String": "",
+        "Valid": false
+      },
+      "ClosedBy": 0,
+      "CloseReason": "",
+      "CreatedAt": 0,
+      "UpdatedAt": 1780129152
+    },
+    {
+      "SessionId": 1780132854035277,
+      "VisitorId": 1780132854032463,
+      "StaffId": 0,
+      "Status": 0,
+      "Channel": 0,
+      "Source": 0,
+      "QueuePosition": 4,
+      "VisitorInfo": {
+        "String": "",
+        "Valid": false
+      },
+      "ClosedBy": 0,
+      "CloseReason": "",
+      "CreatedAt": 0,
+      "UpdatedAt": 0
+    },
+    {
+      "SessionId": 1780132882720635,
+      "VisitorId": 1780132882729404,
+      "StaffId": 0,
+      "Status": 0,
+      "Channel": 0,
+      "Source": 0,
+      "QueuePosition": 5,
+      "VisitorInfo": {
+        "String": "",
+        "Valid": false
+      },
+      "ClosedBy": 0,
+      "CloseReason": "",
+      "CreatedAt": 0,
+      "UpdatedAt": 0
+    },
+    {
+      "SessionId": 1780128875743392,
+      "VisitorId": 1780128875745075,
+      "StaffId": 5,
+      "Status": 1,
+      "Channel": 0,
+      "Source": 0,
+      "QueuePosition": 1,
+      "VisitorInfo": {
+        "String": "",
+        "Valid": false
+      },
+      "ClosedBy": 0,
+      "CloseReason": "",
+      "CreatedAt": 0,
+      "UpdatedAt": 1780128881
+    },
+    {
+      "SessionId": 1780132671060398,
+      "VisitorId": 1780132671057959,
+      "StaffId": 0,
+      "Status": 0,
+      "Channel": 0,
+      "Source": 0,
+      "QueuePosition": 3,
+      "VisitorInfo": {
+        "String": "",
+        "Valid": false
+      },
+      "ClosedBy": 0,
+      "CloseReason": "",
+      "CreatedAt": 0,
+      "UpdatedAt": 0
+    }
+  ]
+}

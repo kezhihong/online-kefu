@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package ws;
+
+option go_package = "message/internal/ws/pb";
+
+// ========================== 跨节点消息转发 ==========================
+
+// MessageForward 跨节点消息转发服务（双向流）。
+// 节点间建立一条长连接，所有转发消息通过此流传输。
+service MessageForward {
+  // ForwardStream 双向流：消息在节点间双向流转。
+  rpc ForwardStream(stream ForwardRequest) returns (stream ForwardResponse);
+}
+
+message ForwardRequest {
+  int64 target_client_id = 1;  // 目标客户端 ID
+  bytes raw_message = 2;       // 已序列化的完整 WSMessage JSON
+}
+
+message ForwardResponse {
+  bool ok = 1;
+  string error = 2;
+}
+
+// ========================== 管理端会话服务 ==========================
+
+// SessionService 管理端会话 RPC。
+// 供 gateway、admin-service 等上游服务通过 gRPC 调用，
+// 替代原有的 REST /api/v1/admin/sessions/* HTTP 接口。
+service SessionService {
+  // ListSessions 查询会话列表（排队 + 进行中）。
+  // since=0 时全量查询 DB，since>0 时 VT 增量查询 Hub 内存。
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+
+  // GetMessages 查询指定会话的历史消息（分页）。
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+
+  // AcceptSession 坐席接起会话（HTTP fallback，正常走 WebSocket）。
+  rpc AcceptSession(AcceptSessionRequest) returns (AcceptSessionResponse);
+}
+
+// --- ListSessions ---
+
+message ListSessionsRequest {
+  int64 since = 1;  // 版本号：0=全量，>0=VT 增量
+}
+
+message SessionInfo {
+  int64 session_id = 1;
+  int64 visitor_id = 2;
+  string visitor_name = 3;
+  string visitor_avatar = 4;
+  int64 staff_id = 5;
+  int32 status = 6;         // 0=排队中, 1=进行中, 2=已结束
+  int32 channel = 7;
+  int32 queue_position = 8;
+  string last_message = 9;
+  int64 last_message_time = 10;
+}
+
+message ListSessionsResponse {
+  int32 code = 1;
+  string msg = 2;
+  repeated SessionInfo queue = 3;   // 排队中的会话
+  repeated SessionInfo active = 4;  // 进行中的会话
+  int64 version = 5;                // 当前全局版本号
+}
+
+// --- GetMessages ---
+
+message GetMessagesRequest {
+  int64 session_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message MessageInfo {
+  int64 msg_id = 1;
+  int64 session_id = 2;
+  int32 type = 3;       // 1=文本, 2=图片, 3=语音, 4=视频, 5=文件, 6=富文本
+  int32 from_type = 4;  // 1=访客, 2=坐席
+  string from_id = 5;
+  string from_name = 6;
+  string content = 7;   // JSON 字符串
+  int32 status = 8;     // 1=发送中, 2=已发送, 3=已读
+  int64 send_time = 9;
+}
+
+message GetMessagesResponse {
+  int32 code = 1;
+  string msg = 2;
+  repeated MessageInfo list = 3;
+  int64 total = 4;
+  int32 page = 5;
+  int32 page_size = 6;
+}
+
+// --- AcceptSession ---
+
+message AcceptSessionRequest {
+  int64 session_id = 1;
+  int64 staff_id = 2;
+}
+
+message AcceptSessionResponse {
+  int32 code = 1;
+  string msg = 2;
+  SessionInfo data = 3;
+}

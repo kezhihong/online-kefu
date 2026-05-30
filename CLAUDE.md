@@ -7,20 +7,16 @@
 - **生成 API**：`goctl api go --api xxx.api -dir . --style go_zero --home ./template`
 
 ## 代码位置
-| 层 | 路径 | 职责 |
-|---|---|---|
-| 后台 UI | `frontend/admin/` | 登录、管理员、角色、菜单、系统配置、坐席管理、公告、标签、快捷回复、工单 |
-| 工作台 UI | `frontend/workbench/` | 登录、会话、客户管理、报表 |
-| 共享前端 | `frontend/shared/` | 组件、Pinia stores、API、路由、WebSocket、工具 |
-| 网关 | `backend/gateway/` | 鉴权、限流、路由转发 |
-| admin-service | `backend/service/admin/` | 后台认证、RBAC、坐席管理、系统配置、公告、标签、快捷回复、工单 |
-| user-service | `backend/service/user/` | 访客与坐席认证（规划中） |
-| session-service | `backend/service/session/` | 会话生命周期、路由分配、排队（规划中） |
-| message-service | `backend/service/message/` | 消息收发、WebSocket（规划中） |
-| agent-service | `backend/service/agent/` | 坐席状态、负载均衡（规划中） |
-| upload-service | `backend/service/upload/` | 文件上传、签名 URL（规划中） |
-| 共享库 | `backend/pkg/` | 错误码、WS 工具 |
-| 建表 | `sql/install.sql` | 所有建表语句统一维护于此 |
+| 层               | 路径                         | 职责                                         |
+|-----------------|----------------------------|--------------------------------------------|
+| 后台 UI           | `frontend/admin/`          | 登录、管理员、角色、菜单、系统配置、坐席管理、公告、标签、快捷回复、工单       |
+| 工作台 UI          | `frontend/workbench/`      | 登录、会话、客户管理、报表                              |
+| 共享前端            | `frontend/shared/`         | 组件、Pinia stores、API、路由、WebSocket、工具        |
+| admin-service   | `backend/service/admin/`   | 后台认证、RBAC、坐席管理、系统配置、公告、标签、快捷回复、工单          |
+| message-service | `backend/service/message/` | 消息收发、WebSocket、会话生命周期、排队分配、坐席状态、访客注册、跨节点路由 |
+| upload-service  | `backend/service/upload/`  | 文件上传、签名 URL（规划中）                           |
+| 共享库             | `backend/pkg/`             | 错误码、WS 工具                                  |
+| 建表              | `sql/install.sql`          | 所有建表语句统一维护于此                               |
 
 ## 强制规则
 

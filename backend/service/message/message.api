@@ -1,0 +1,30 @@
+syntax = "v1"
+
+info(
+    title: "Message Service"
+    desc: "管理 session,message,visitor表"
+    author: "kefu"
+    version: "v1.0"
+)
+
+type SuccessResponse {
+    Code int `json:"code"`
+    Msg string `json:"msg"`
+}
+
+type VisitorRegisterRequest {
+    Nickname string `json:"nickname"`
+}
+
+@server(
+    prefix: /api/v1
+    group: session
+)
+service message {
+    @handler Session
+    post /session/create (VisitorRegisterRequest) returns (SuccessResponse)
+
+    @handler WebSocket
+    get /ws (VisitorRegisterRequest) returns (SuccessResponse)
+}
+

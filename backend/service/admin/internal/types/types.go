@@ -256,6 +256,8 @@ type LoginData struct {
 	Account     string   `json:"account"`
 	Name        string   `json:"name"`
 	Avatar      string   `json:"avatar"`
+	StaffId     int64    `json:"staff_id"`
+	IsAgent     int      `json:"is_agent"`
 	Permissions []string `json:"permissions"`
 }
 

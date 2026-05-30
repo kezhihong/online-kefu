@@ -5,7 +5,7 @@ package {{.PkgName}}
 
 import (
 	"bytes"
-	{{if .HasRequest}}"encoding/json"{{end}}
+	{{if .HasRequest}}"github.com/goccy/go-json"{{end}}
 	"net/http"
 	"net/http/httptest"
 	"testing"

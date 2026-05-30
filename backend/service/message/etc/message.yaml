@@ -1,0 +1,21 @@
+Name: message-api
+Host: 0.0.0.0
+Port: 8881
+
+# 多节点集群配置（注释掉则单节点模式运行）
+Cluster:
+  NodeID: "msg-node-1"         # 当前节点唯一标识，每个节点不同
+  NodeAddr: "msg-node-1:8882"  # 内部通信地址（其他节点通过此地址转发消息）
+  Peers: [ ]                   # 其他节点地址（可选）
+
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/online_kefu2?charset=utf8mb4&parseTime=true&loc=Local
+
+Redis:
+  Addr: "127.0.0.1:6379"
+  Password: ""
+  DB: 0
+
+Log:
+  Mode: console
+  Level: debug    # info 是默认级别，debug 能看到更多

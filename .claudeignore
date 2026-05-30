@@ -57,3 +57,5 @@ tmp/
 temp/
 *.tmp
 .template
+frontend/admin/node_modules/
+frontend/admin/dist/

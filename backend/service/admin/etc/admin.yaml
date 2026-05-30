@@ -13,3 +13,7 @@ Redis:
 JWT:
   Secret: "kefu-admin-jwt-secret-key-2024"
   Expire: 7200
+
+Log:
+  Mode: console
+  Level: debug    # info 是默认级别，debug 能看到更多

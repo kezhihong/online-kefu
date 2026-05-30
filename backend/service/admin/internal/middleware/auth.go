@@ -2,12 +2,11 @@ package middleware
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"github.com/goccy/go-json"
+	"github.com/golang-jwt/jwt/v4"
 	"net/http"
 	"strings"
-
-	"github.com/golang-jwt/jwt/v4"
 )
 
 const (
@@ -16,10 +15,10 @@ const (
 )
 
 var (
-	ErrTokenInvalid   = errors.New("token invalid")
-	ErrTokenExpired   = errors.New("token expired")
-	ErrTokenVersion   = errors.New("token version mismatch")
-	ErrTokenMissing   = errors.New("token missing")
+	ErrTokenInvalid = errors.New("token invalid")
+	ErrTokenExpired = errors.New("token expired")
+	ErrTokenVersion = errors.New("token version mismatch")
+	ErrTokenMissing = errors.New("token missing")
 )
 
 type JWTClaims struct {

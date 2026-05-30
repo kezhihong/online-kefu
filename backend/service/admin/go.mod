@@ -3,6 +3,7 @@ module admin
 go 1.25.0
 
 require (
+	github.com/goccy/go-json v0.10.6
 	github.com/golang-jwt/jwt/v4 v4.5.2
 	github.com/zeromicro/go-zero v1.10.1
 	golang.org/x/crypto v0.52.0
